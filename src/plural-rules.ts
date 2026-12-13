@@ -26,6 +26,13 @@ const getCategories = (lc: string, ord?: boolean) =>
 const getRangeSelector = (lc: string): RangeSelector => {
   const selector = RangePlurals[id(lc) as keyof typeof RangePlurals]
   if (selector) return selector
+  if (lc === 'sh') return RangePlurals.sr
+  if (lc === 'tl') return RangePlurals.fil
+  if (lc === 'mo') {
+    // The ro selector's shortcut also matches unlisted pairs ending in one.
+    return (start, end) =>
+      end === 'few' || (start === 'few' && end === 'one') ? 'few' : 'other'
+  }
   if (lc === 'pt-PT') {
     // The pt selector's end-category shortcut is not valid for pt-PT.
     return (start, end) => (start === 'one' && end === 'one' ? 'one' : 'other')

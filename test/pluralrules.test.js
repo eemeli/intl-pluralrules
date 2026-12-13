@@ -222,6 +222,46 @@ describe('PluralRules', () => {
       expect(p.selectRange(1, 1)).to.equal('other')
       expect(p.selectRange(1, 2)).to.equal('other')
     })
+    it('should resolve range data for locale aliases', () => {
+      for (const [locale, canonical, first, second] of [
+        ['mo', 'ro', 'few', 'few'],
+        ['sh', 'sr', 'one', 'few'],
+        ['tl', 'fil', 'one', 'one']
+      ]) {
+        const p = new PluralRules(locale)
+        const c = new PluralRules(canonical)
+        expect(p.resolvedOptions().locale).to.equal(locale)
+        expect(p.select(0)).to.equal(c.select(0))
+        expect(p.select(1)).to.equal(c.select(1))
+        expect(p.selectRange(0, 1)).to.equal(first)
+        expect(p.selectRange(1, 2)).to.equal(second)
+      }
+    })
+    it('should use other for unlisted Romanian alias pairs', () => {
+      const p = new PluralRules('mo')
+      expect(p.selectRange(1, 1)).to.equal('other')
+      expect(p.selectRange(100, 1)).to.equal('other')
+    })
+    it('should resolve alias range data for ordinals', () => {
+      for (const locale of ['mo', 'sh', 'tl']) {
+        const p = new PluralRules(locale, { type: 'ordinal' })
+        expect(p.selectRange(0, 1)).to.equal(locale === 'tl' ? 'one' : 'other')
+        expect(p.selectRange(1, 1)).to.equal(locale === 'tl' ? 'one' : 'other')
+        expect(p.selectRange(1, 2)).to.equal('other')
+      }
+    })
+    it('should resolve alias ranges after rounding', () => {
+      for (const [locale, rounded, padded] of [
+        ['mo', 'other', 'few'],
+        ['sh', 'one', 'other'],
+        ['tl', 'one', 'one']
+      ]) {
+        const p = new PluralRules(locale, { maximumFractionDigits: 0 })
+        const q = new PluralRules(locale, { minimumFractionDigits: 1 })
+        expect(p.selectRange(1.1, 1.2)).to.equal(rounded)
+        expect(q.selectRange(0, 1)).to.equal(padded)
+      }
+    })
     it('should fall back to other for missing range data', () => {
       for (const locale of ['nn', 'lb', 'gd', 'br', 'mt']) {
         for (const type of ['cardinal', 'ordinal']) {
