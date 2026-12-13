@@ -204,6 +204,35 @@ describe('PluralRules', () => {
       expect(p.selectRange('0.0', '1.0')).to.equal('one')
       expect(p.selectRange(1, 2)).to.equal('other')
     })
+    it('should work for European Portuguese cardinals', () => {
+      const p = new PluralRules('pt-PT')
+      expect(p.resolvedOptions().locale).to.equal('pt-PT')
+      expect(p.select(0)).to.equal('other')
+      expect(p.select(1)).to.equal('one')
+      expect(p.selectRange(0, 1)).to.equal('other')
+      expect(p.selectRange('0.0', '1.0')).to.equal('other')
+      expect(p.selectRange(1, 2)).to.equal('other')
+      expect(p.selectRange(1, 1)).to.equal('one')
+      expect(p.selectRange(-1, 1)).to.equal('one')
+      expect(p.selectRange(1, 1e6)).to.equal('other')
+    })
+    it('should work for European Portuguese ordinals', () => {
+      const p = new PluralRules('pt-PT', { type: 'ordinal' })
+      expect(p.selectRange(0, 1)).to.equal('other')
+      expect(p.selectRange(1, 1)).to.equal('other')
+      expect(p.selectRange(1, 2)).to.equal('other')
+    })
+    it('should fall back to other for missing range data', () => {
+      for (const locale of ['nn', 'lb', 'gd', 'br', 'mt']) {
+        for (const type of ['cardinal', 'ordinal']) {
+          const p = new PluralRules(locale, { type })
+          expect(p.resolvedOptions().locale).to.equal(locale)
+          expect(p.selectRange(0, 1)).to.equal('other')
+          expect(p.selectRange(1, 1)).to.equal('other')
+          expect(p.selectRange(1, 2)).to.equal('other')
+        }
+      }
+    })
     it('should work with minimumFractionDigits: 1', () => {
       const p = new PluralRules('fr', { minimumFractionDigits: 1 })
       expect(p.selectRange(0, 1)).to.equal('one')
